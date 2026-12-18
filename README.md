@@ -93,7 +93,7 @@ Switch between 6 typography and horology designs from the Clock panel:
 
 ### ⚙️ 10. Categorized Independent Drawer Pages
 * Sliding right panel with a clean wrapped navigation bar.
-* Dedicated independent pages for **Wallpaper**, **Clock**, **Weather**, **Tasks**, **Notes**, **Search**, **Shortcuts**, and **Appearance**.
+* Dedicated independent pages for **Wallpaper**, **Clock**, **Weather**, **Tasks**, **Notes**, **Search**, **Shortcuts**, and **Appearance** (with custom color pickers for **Primary Text Color** & **Main Accent Color**).
 * Live real-time preview — adjustments apply immediately on screen.
 
 ---

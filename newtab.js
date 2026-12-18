@@ -7,6 +7,18 @@ async function initVibeWall() {
     // 1. Load persisted settings
     const settings = await window.StorageManager.getSettings();
 
+    // 1b. Enforce Chrome profile password lock before revealing any dashboard content
+    if (window.LockCrypto && window.LockCrypto.isLockConfigured(settings.lock)) {
+      const unlocked = await window.LockCrypto.isSessionUnlocked(settings.lock);
+      if (!unlocked) {
+        const lockTarget = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id)
+          ? chrome.runtime.getURL('lock.html')
+          : 'lock.html';
+        window.location.replace(lockTarget);
+        return;
+      }
+    }
+
     // 2. Initialize Wallpaper
     if (window.WallpaperManager) {
       window.WallpaperManager.init(settings.wallpaper);

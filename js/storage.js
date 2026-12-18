@@ -44,7 +44,9 @@ const DEFAULT_SETTINGS = {
   appearance: {
     glassOpacity: 0.12,
     glassBlur: 16,
-    themeBrightness: 1.0
+    themeBrightness: 1.0,
+    textPrimaryColor: '#ffffff',
+    accentColor: '#ffffff'
   },
   weather: {
     enabled: true,
@@ -67,6 +69,15 @@ const DEFAULT_SETTINGS = {
     showOnScreen: true,
     position: { x: null, y: 100, right: 32 }, // right side by default
     content: 'Welcome to your draggable scratchpad! You can move this widget anywhere on your screen.'
+  },
+  lock: {
+    enabled: false,
+    mode: 'boot', // 'boot' (until PC restart/shutdown) or 'session' (every Chrome launch)
+    passwordHash: '',
+    salt: '',
+    hint: '',
+    autoLockMinutes: 0,
+    updatedAt: 0
   }
 };
 
@@ -102,11 +113,12 @@ const StorageManager = {
         });
       });
 
-      // 2. Fetch local storage for potential large custom wallpaper data
+      // 2. Fetch local storage for potential large custom wallpaper data & lock mirror
       const localData = await new Promise((resolve) => {
         chrome.storage.local.get([
           'vibewall_custom_wallpaper', 
           'vibewall_settings',
+          'vibewall_lock',
           'auratab_custom_wallpaper',
           'auratab_settings'
         ], (res) => {
@@ -120,6 +132,10 @@ const StorageManager = {
 
       const existingSettings = syncedData || localData.vibewall_settings || localData.auratab_settings || {};
       const base = deepMerge(DEFAULT_SETTINGS, existingSettings);
+
+      if (localData.vibewall_lock && (localData.vibewall_lock.updatedAt || 0) > ((base.lock && base.lock.updatedAt) || 0)) {
+        base.lock = deepMerge(DEFAULT_SETTINGS.lock, localData.vibewall_lock);
+      }
 
       // If user uploaded a custom wallpaper on this device, attach it from local storage
       const customWall = localData.vibewall_custom_wallpaper || localData.auratab_custom_wallpaper;
@@ -165,10 +181,17 @@ const StorageManager = {
         });
       });
 
-      // Save large image data to chrome.storage.local
+      // Save large image data and lock mirror to chrome.storage.local
+      const localWrites = {};
       if (customWallpaperData !== null) {
+        localWrites.vibewall_custom_wallpaper = customWallpaperData;
+      }
+      if (syncClone.lock) {
+        localWrites.vibewall_lock = syncClone.lock;
+      }
+      if (Object.keys(localWrites).length > 0) {
         await new Promise((resolve) => {
-          chrome.storage.local.set({ vibewall_custom_wallpaper: customWallpaperData }, resolve);
+          chrome.storage.local.set(localWrites, resolve);
         });
       }
 

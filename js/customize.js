@@ -173,6 +173,57 @@ const CustomizeDrawer = {
       glassBlurSlider.value = s.appearance.glassBlur || 16;
       glassBlurVal.textContent = `${glassBlurSlider.value}px`;
     }
+
+    const textPrimaryPicker = document.getElementById('setting-text-primary-color');
+    if (textPrimaryPicker) {
+      textPrimaryPicker.value = s.appearance.textPrimaryColor || '#ffffff';
+    }
+
+    const accentPicker = document.getElementById('setting-accent-color');
+    if (accentPicker) {
+      accentPicker.value = s.appearance.accentColor || '#ffffff';
+    }
+
+    // Security / Lock controls
+    this.populateSecurityControls();
+  },
+
+  populateSecurityControls() {
+    const lock = (this.settings && this.settings.lock) || {};
+    const isProtected = window.LockCrypto && window.LockCrypto.isLockConfigured(lock);
+
+    const badge = document.getElementById('security-status-badge');
+    const desc = document.getElementById('security-status-desc');
+    const setupForm = document.getElementById('security-setup-form');
+    const activeControls = document.getElementById('security-active-controls');
+    const triggerLockBtn = document.getElementById('trigger-lock-btn');
+    const lockModeSelect = document.getElementById('setting-lock-mode');
+    const lockModeSetupSelect = document.getElementById('setting-lock-mode-setup');
+    const autoLockSelect = document.getElementById('setting-lock-autolock');
+    const changeHintInput = document.getElementById('security-change-hint');
+
+    const currentMode = (lock.mode === 'session') ? 'session' : 'boot';
+
+    if (badge) {
+      badge.textContent = isProtected ? 'Protected' : 'Off';
+      badge.className = `security-badge ${isProtected ? 'active' : 'inactive'}`;
+    }
+    if (desc) {
+      if (!isProtected) {
+        desc.textContent = 'Require password when Chrome opens';
+      } else {
+        desc.textContent = currentMode === 'boot'
+          ? 'Unlocks once per PC boot (until restart)'
+          : 'Password required every time Chrome opens';
+      }
+    }
+    if (setupForm) setupForm.style.display = isProtected ? 'none' : 'flex';
+    if (activeControls) activeControls.style.display = isProtected ? 'flex' : 'none';
+    if (triggerLockBtn) triggerLockBtn.style.display = isProtected ? 'inline-flex' : 'none';
+    if (lockModeSelect) lockModeSelect.value = currentMode;
+    if (lockModeSetupSelect) lockModeSetupSelect.value = currentMode;
+    if (autoLockSelect) autoLockSelect.value = String(lock.autoLockMinutes || 0);
+    if (changeHintInput) changeHintInput.value = lock.hint || '';
   },
 
   highlightActiveWallpaperThumbnail() {
@@ -403,6 +454,44 @@ const CustomizeDrawer = {
       glassBlurSlider.addEventListener('change', () => this.triggerUpdate());
     }
 
+    // Text Primary Color Picker
+    const textPrimaryPicker = document.getElementById('setting-text-primary-color');
+    const resetTextPrimaryBtn = document.getElementById('btn-reset-text-primary');
+    if (textPrimaryPicker) {
+      textPrimaryPicker.addEventListener('input', (e) => {
+        this.settings.appearance.textPrimaryColor = e.target.value;
+        this.applyAppearanceVariables();
+      });
+      textPrimaryPicker.addEventListener('change', () => this.triggerUpdate());
+    }
+    if (resetTextPrimaryBtn) {
+      resetTextPrimaryBtn.addEventListener('click', () => {
+        this.settings.appearance.textPrimaryColor = '#ffffff';
+        if (textPrimaryPicker) textPrimaryPicker.value = '#ffffff';
+        this.applyAppearanceVariables();
+        this.triggerUpdate();
+      });
+    }
+
+    // Main Accent Color Picker
+    const accentPicker = document.getElementById('setting-accent-color');
+    const resetAccentBtn = document.getElementById('btn-reset-accent-color');
+    if (accentPicker) {
+      accentPicker.addEventListener('input', (e) => {
+        this.settings.appearance.accentColor = e.target.value;
+        this.applyAppearanceVariables();
+      });
+      accentPicker.addEventListener('change', () => this.triggerUpdate());
+    }
+    if (resetAccentBtn) {
+      resetAccentBtn.addEventListener('click', () => {
+        this.settings.appearance.accentColor = '#ffffff';
+        if (accentPicker) accentPicker.value = '#ffffff';
+        this.applyAppearanceVariables();
+        this.triggerUpdate();
+      });
+    }
+
     // Weather Controls
     const weatherToggle = document.getElementById('setting-weather-enabled');
     if (weatherToggle) {
@@ -480,14 +569,244 @@ const CustomizeDrawer = {
     const resetAllBtn = document.getElementById('btn-reset-all-settings');
     if (resetAllBtn) {
       resetAllBtn.addEventListener('click', async () => {
-        if (confirm('Reset all settings to default?')) {
+        if (confirm('Reset all settings to default? (Your password lock setting will be kept.)')) {
+          const preservedLock = this.settings.lock ? JSON.parse(JSON.stringify(this.settings.lock)) : undefined;
           this.settings = JSON.parse(JSON.stringify(window.DEFAULT_SETTINGS));
+          if (preservedLock) {
+            this.settings.lock = preservedLock;
+          }
           await window.StorageManager.clearCustomWallpaper();
           this.populateControls();
           this.applyAppearanceVariables();
           this.triggerUpdate();
           location.reload();
         }
+      });
+    }
+
+    // Security / Chrome Profile Lock Events
+    this.bindSecurityEvents();
+  },
+
+  setSecurityFeedback(elId, message, type) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (!message) {
+      el.className = 'security-feedback';
+      el.textContent = '';
+      return;
+    }
+    el.textContent = message;
+    el.className = `security-feedback ${type || 'error'}`;
+  },
+
+  async lockBrowserNow() {
+    if (!window.LockCrypto || !window.LockCrypto.isLockConfigured(this.settings.lock)) {
+      return;
+    }
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id) {
+      chrome.runtime.sendMessage({ type: 'VIBEWALL_LOCK_NOW' }, (res) => {
+        if (chrome.runtime.lastError || !res || !res.ok) {
+          window.LockCrypto.setSessionUnlocked(false).then(() => {
+            window.location.replace(chrome.runtime.getURL('lock.html'));
+          });
+        }
+      });
+    } else {
+      await window.LockCrypto.setSessionUnlocked(false);
+      window.location.replace('lock.html');
+    }
+  },
+
+  bindSecurityEvents() {
+    // Password eye visibility toggles
+    document.querySelectorAll('.security-eye-btn[data-toggle-input]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inputId = btn.getAttribute('data-toggle-input');
+        const input = document.getElementById(inputId);
+        if (input) {
+          input.type = input.type === 'password' ? 'text' : 'password';
+        }
+      });
+    });
+
+    // Quick header Lock button & Security tab Lock Now button
+    const headerLockBtn = document.getElementById('trigger-lock-btn');
+    if (headerLockBtn) {
+      headerLockBtn.addEventListener('click', () => this.lockBrowserNow());
+    }
+    const panelLockBtn = document.getElementById('btn-lock-browser-now');
+    if (panelLockBtn) {
+      panelLockBtn.addEventListener('click', () => this.lockBrowserNow());
+    }
+
+    // Setup password form
+    const setupForm = document.getElementById('security-setup-form');
+    if (setupForm) {
+      setupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        this.setSecurityFeedback('security-setup-feedback', '');
+
+        const passEl = document.getElementById('security-setup-password');
+        const confirmEl = document.getElementById('security-setup-confirm');
+        const hintEl = document.getElementById('security-setup-hint');
+        const password = passEl ? passEl.value : '';
+        const confirmPass = confirmEl ? confirmEl.value : '';
+        const hint = hintEl ? hintEl.value.trim() : '';
+
+        if (password.length < 4) {
+          this.setSecurityFeedback('security-setup-feedback', 'Password must be at least 4 characters.', 'error');
+          return;
+        }
+        if (password !== confirmPass) {
+          this.setSecurityFeedback('security-setup-feedback', 'Passwords do not match.', 'error');
+          return;
+        }
+
+        try {
+          const salt = window.LockCrypto.generateSalt();
+          const passwordHash = await window.LockCrypto.hashPassword(password, salt);
+
+          const modeEl = document.getElementById('setting-lock-mode-setup');
+          const mode = (modeEl && modeEl.value === 'session') ? 'session' : 'boot';
+
+          this.settings.lock = {
+            enabled: true,
+            mode,
+            passwordHash,
+            salt,
+            hint,
+            autoLockMinutes: (this.settings.lock && this.settings.lock.autoLockMinutes) || 0,
+            updatedAt: Date.now()
+          };
+
+          // Keep current session unlocked so user isn't immediately kicked out
+          await window.LockCrypto.setSessionUnlocked(true, this.settings.lock);
+          this.triggerUpdate();
+
+          setupForm.reset();
+          this.populateSecurityControls();
+          this.setSecurityFeedback('security-change-feedback', 'Password protection is now active.', 'success');
+        } catch (err) {
+          this.setSecurityFeedback('security-setup-feedback', err.message || 'Failed to enable password lock.', 'error');
+        }
+      });
+    }
+
+    // Lock frequency mode select
+    const lockModeSelect = document.getElementById('setting-lock-mode');
+    if (lockModeSelect) {
+      lockModeSelect.addEventListener('change', async (e) => {
+        if (!this.settings.lock) this.settings.lock = {};
+        this.settings.lock.mode = e.target.value === 'session' ? 'session' : 'boot';
+        this.settings.lock.updatedAt = Date.now();
+        await window.LockCrypto.setSessionUnlocked(true, this.settings.lock);
+        this.populateSecurityControls();
+        this.triggerUpdate();
+      });
+    }
+
+    // Auto-lock select
+    const autoLockSelect = document.getElementById('setting-lock-autolock');
+    if (autoLockSelect) {
+      autoLockSelect.addEventListener('change', (e) => {
+        if (!this.settings.lock) this.settings.lock = {};
+        this.settings.lock.autoLockMinutes = parseInt(e.target.value, 10) || 0;
+        this.settings.lock.updatedAt = Date.now();
+        this.triggerUpdate();
+      });
+    }
+
+    // Change password form
+    const changeForm = document.getElementById('security-change-form');
+    if (changeForm) {
+      changeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        this.setSecurityFeedback('security-change-feedback', '');
+
+        const currEl = document.getElementById('security-change-current');
+        const newEl = document.getElementById('security-change-new');
+        const confEl = document.getElementById('security-change-confirm');
+        const hintEl = document.getElementById('security-change-hint');
+
+        const currPass = currEl ? currEl.value : '';
+        const newPass = newEl ? newEl.value : '';
+        const confPass = confEl ? confEl.value : '';
+        const hint = hintEl ? hintEl.value.trim() : '';
+
+        const valid = await window.LockCrypto.verifyPassword(
+          currPass,
+          this.settings.lock.salt,
+          this.settings.lock.passwordHash
+        );
+        if (!valid) {
+          this.setSecurityFeedback('security-change-feedback', 'Current password is incorrect.', 'error');
+          return;
+        }
+        if (newPass.length < 4) {
+          this.setSecurityFeedback('security-change-feedback', 'New password must be at least 4 characters.', 'error');
+          return;
+        }
+        if (newPass !== confPass) {
+          this.setSecurityFeedback('security-change-feedback', 'New passwords do not match.', 'error');
+          return;
+        }
+
+        try {
+          const salt = window.LockCrypto.generateSalt();
+          const passwordHash = await window.LockCrypto.hashPassword(newPass, salt);
+          this.settings.lock.salt = salt;
+          this.settings.lock.passwordHash = passwordHash;
+          this.settings.lock.hint = hint;
+          this.settings.lock.updatedAt = Date.now();
+
+          this.triggerUpdate();
+          if (currEl) currEl.value = '';
+          if (newEl) newEl.value = '';
+          if (confEl) confEl.value = '';
+          this.setSecurityFeedback('security-change-feedback', 'Password updated successfully.', 'success');
+        } catch (err) {
+          this.setSecurityFeedback('security-change-feedback', err.message || 'Failed to update password.', 'error');
+        }
+      });
+    }
+
+    // Disable password form
+    const disableForm = document.getElementById('security-disable-form');
+    if (disableForm) {
+      disableForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        this.setSecurityFeedback('security-disable-feedback', '');
+
+        const currEl = document.getElementById('security-disable-current');
+        const currPass = currEl ? currEl.value : '';
+
+        const valid = await window.LockCrypto.verifyPassword(
+          currPass,
+          this.settings.lock.salt,
+          this.settings.lock.passwordHash
+        );
+        if (!valid) {
+          this.setSecurityFeedback('security-disable-feedback', 'Incorrect password. Cannot turn off lock.', 'error');
+          return;
+        }
+
+        this.settings.lock = {
+          enabled: false,
+          mode: 'boot',
+          passwordHash: '',
+          salt: '',
+          hint: '',
+          autoLockMinutes: 0,
+          updatedAt: Date.now()
+        };
+        await window.LockCrypto.setSessionUnlocked(false, this.settings.lock);
+        this.triggerUpdate();
+
+        if (currEl) currEl.value = '';
+        this.setSecurityFeedback('security-change-feedback', '');
+        this.setSecurityFeedback('security-disable-feedback', '');
+        this.populateSecurityControls();
       });
     }
   },
@@ -497,6 +816,12 @@ const CustomizeDrawer = {
     const a = this.settings.appearance;
     root.style.setProperty('--glass-opacity', a.glassOpacity || 0.12);
     root.style.setProperty('--glass-blur', `${a.glassBlur || 16}px`);
+    if (a.textPrimaryColor) {
+      root.style.setProperty('--text-primary', a.textPrimaryColor);
+    }
+    if (a.accentColor) {
+      root.style.setProperty('--accent-color', a.accentColor);
+    }
   },
 
   triggerUpdate() {

@@ -65,16 +65,16 @@
 .clock-style-2 .clock-seconds {
   font-size: 2.2rem;
   font-weight: 800;
-  color: #a5b4fc;
-  -webkit-text-fill-color: #a5b4fc;
+  color: #e2e8f0;
+  -webkit-text-fill-color: #e2e8f0;
   margin-left: 6px;
 }
 
 .clock-style-2 .clock-ampm {
   font-size: 1.6rem;
   font-weight: 800;
-  color: #f472b6;
-  -webkit-text-fill-color: #f472b6;
+  color: #d1d5db;
+  -webkit-text-fill-color: #d1d5db;
   margin-left: 8px;
 }
 
@@ -190,7 +190,7 @@
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -2px;
-  background: linear-gradient(135deg, #ffffff 30%, #38bdf8 100%);
+  background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -198,8 +198,8 @@
 .clock-style-5 .clock-split-colon {
   margin: 0 4px;
   animation: blinkColon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  color: #38bdf8;
-  -webkit-text-fill-color: #38bdf8;
+  color: #e2e8f0;
+  -webkit-text-fill-color: #e2e8f0;
 }
 
 @keyframes blinkColon {
@@ -217,7 +217,7 @@
 .clock-style-5 .clock-seconds {
   font-size: 1.6rem;
   font-weight: 600;
-  color: #38bdf8;
+  color: #e2e8f0;
 }
 
 .clock-style-5 .clock-ampm {

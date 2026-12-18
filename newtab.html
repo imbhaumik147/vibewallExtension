@@ -221,6 +221,15 @@
           <span>Notes</span>
         </button>
 
+        <!-- Quick Lock Browser button (shown when password lock is enabled) -->
+        <button id="trigger-lock-btn" class="glass-button" title="Lock Chrome Profile Now" style="display: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Lock</span>
+        </button>
+
         <!-- Customize drawer trigger -->
         <button id="customize-toggle-btn" class="glass-button" title="Customize Dashboard">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -330,6 +339,7 @@
       <button class="drawer-nav-tab" data-target="page-search">Search</button>
       <button class="drawer-nav-tab" data-target="page-shortcuts">Shortcuts</button>
       <button class="drawer-nav-tab" data-target="page-appearance">Appearance</button>
+      <button class="drawer-nav-tab" data-target="page-security">Security 🔒</button>
     </nav>
 
     <!-- Drawer Content Pages -->
@@ -727,6 +737,33 @@
           <input type="range" id="setting-glass-blur" class="range-slider" min="4" max="40" step="2" value="16">
         </div>
 
+        <div class="form-group" style="margin-top: 14px;">
+          <label style="font-weight: 600; color: var(--text-primary);">Theme Text & Accent Colors</label>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+            <div class="control-row">
+              <div class="control-label">
+                <span class="control-title">Primary Text Color</span>
+                <span class="control-description">Main text & widget headers</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <input type="color" id="setting-text-primary-color" value="#ffffff" style="width: 34px; height: 34px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: transparent; cursor: pointer;" />
+                <button type="button" id="btn-reset-text-primary" class="glass-button" style="padding: 2px 8px; font-size: 11px;">Reset</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <span class="control-title">Main Accent Color</span>
+                <span class="control-description">Buttons, active tabs & progress bars</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <input type="color" id="setting-accent-color" value="#ffffff" style="width: 34px; height: 34px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: transparent; cursor: pointer;" />
+                <button type="button" id="btn-reset-accent-color" class="glass-button" style="padding: 2px 8px; font-size: 11px;">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Cross Device Sync Info Box -->
         <div class="sync-info-box">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -745,10 +782,172 @@
         </div>
       </section>
 
+      <!-- PAGE: SECURITY / CHROME PROFILE LOCK -->
+      <section id="page-security" class="drawer-section">
+        <div class="section-header">
+          <h4 class="section-title">Chrome Profile Password Lock</h4>
+        </div>
+
+        <div class="security-status-card">
+          <div class="security-status-info">
+            <span class="security-status-title">Profile Protection</span>
+            <span id="security-status-desc" class="security-status-desc">Require password whenever Chrome opens</span>
+          </div>
+          <span id="security-status-badge" class="security-badge inactive">Off</span>
+        </div>
+
+        <!-- Setup Panel (shown when lock is not configured yet) -->
+        <form id="security-setup-form" class="security-panel" autocomplete="off">
+          <span class="security-panel-title">Set Profile Password</span>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="security-setup-password">New Password</label>
+            <div class="security-input-wrap">
+              <input type="password" id="security-setup-password" class="form-input" placeholder="Minimum 4 characters" minlength="4" required />
+              <button type="button" class="security-eye-btn" data-toggle-input="security-setup-password" title="Show/Hide Password" aria-label="Toggle visibility">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="security-setup-confirm">Confirm Password</label>
+            <div class="security-input-wrap">
+              <input type="password" id="security-setup-confirm" class="form-input" placeholder="Re-enter password" minlength="4" required />
+              <button type="button" class="security-eye-btn" data-toggle-input="security-setup-confirm" title="Show/Hide Password" aria-label="Toggle visibility">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="security-setup-hint">Password Hint (Optional)</label>
+            <input type="text" id="security-setup-hint" class="form-input" placeholder="e.g. Favorite pet's name" maxlength="80" />
+          </div>
+
+          <div class="control-row" style="padding: 4px 0;">
+            <div class="control-label">
+              <span class="control-title" style="font-size: 13px;">Ask for Password</span>
+              <span class="control-description">When profile needs unlocking</span>
+            </div>
+            <select id="setting-lock-mode-setup" class="select-input">
+              <option value="boot" selected>Once After PC Restart / Shutdown</option>
+              <option value="session">Every Time Chrome Opens</option>
+            </select>
+          </div>
+
+          <div id="security-setup-feedback" class="security-feedback"></div>
+
+          <button type="submit" class="glass-button security-btn-accent" style="width: 100%;">
+            Enable Password Protection
+          </button>
+        </form>
+
+        <!-- Active Controls (shown when lock is enabled) -->
+        <div id="security-active-controls" style="display: none; flex-direction: column; gap: 14px;">
+          <button type="button" id="btn-lock-browser-now" class="glass-button security-btn-accent" style="width: 100%;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Lock Chrome Now
+          </button>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span class="control-title">Ask for Password</span>
+              <span class="control-description">When Chrome profile requires unlock</span>
+            </div>
+            <select id="setting-lock-mode" class="select-input">
+              <option value="boot">Once After PC Restart / Shutdown</option>
+              <option value="session">Every Time Chrome Opens</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span class="control-title">Auto-Lock on Inactivity</span>
+              <span class="control-description">Re-lock Chrome after idle period</span>
+            </div>
+            <select id="setting-lock-autolock" class="select-input">
+              <option value="0">Never (Manual / Restart Only)</option>
+              <option value="1">1 Minute</option>
+              <option value="5">5 Minutes</option>
+              <option value="15">15 Minutes</option>
+              <option value="30">30 Minutes</option>
+              <option value="60">1 Hour</option>
+            </select>
+          </div>
+
+          <!-- Change Password Form -->
+          <form id="security-change-form" class="security-panel" autocomplete="off">
+            <span class="security-panel-title">Change Password</span>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="security-change-current">Current Password</label>
+              <input type="password" id="security-change-current" class="form-input" placeholder="Enter current password" required />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="security-change-new">New Password</label>
+              <input type="password" id="security-change-new" class="form-input" placeholder="Minimum 4 characters" minlength="4" required />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="security-change-confirm">Confirm New Password</label>
+              <input type="password" id="security-change-confirm" class="form-input" placeholder="Re-enter new password" minlength="4" required />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="security-change-hint">Password Hint (Optional)</label>
+              <input type="text" id="security-change-hint" class="form-input" placeholder="Update hint (optional)" maxlength="80" />
+            </div>
+
+            <div id="security-change-feedback" class="security-feedback"></div>
+
+            <button type="submit" class="glass-button" style="width: 100%; justify-content: center;">
+              Update Password
+            </button>
+          </form>
+
+          <!-- Disable Lock Form -->
+          <form id="security-disable-form" class="security-panel" autocomplete="off">
+            <span class="security-panel-title">Disable Password Protection</span>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="security-disable-current">Verify Current Password</label>
+              <input type="password" id="security-disable-current" class="form-input" placeholder="Enter password to turn off lock" required />
+            </div>
+            <div id="security-disable-feedback" class="security-feedback"></div>
+            <button type="submit" class="glass-button security-btn-danger" style="width: 100%;">
+              Turn Off Password Lock
+            </button>
+          </form>
+        </div>
+
+        <div class="sync-info-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <p>
+            <strong>How Chrome Profile Lock Works</strong><br>
+            When set to <em>Once After PC Restart / Shutdown</em>, unlocking once keeps Chrome unlocked even if you close and reopen Chrome windows, until your PC restarts (uses system CPU boot counters; on Windows, disable <em>Fast Startup</em> in Power Options if you want regular Shut down to also reset boot counters). Note that browser extensions cannot block OS-level Chrome launch flags or profile deletion on disk.
+          </p>
+        </div>
+      </section>
+
     </div>
   </aside>
 
   <!-- Scripts -->
+  <script src="js/lock-crypto.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/draggable.js"></script>
   <script src="js/wallpaper.js"></script>

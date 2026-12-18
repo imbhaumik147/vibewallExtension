@@ -34,7 +34,7 @@
 .search-box:focus-within {
   background: rgba(255, 255, 255, calc(var(--glass-opacity) + 0.08));
   border-color: rgba(255, 255, 255, 0.45);
-  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(255, 255, 255, 0.25);
   transform: translateY(-2px);
 }
 

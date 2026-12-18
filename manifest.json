@@ -4,8 +4,15 @@
   "version": "1.0.0",
   "description": "A customizable, modern dashboard for your New Tab.",
   "permissions": [
-    "storage"
+    "storage",
+    "tabs",
+    "idle",
+    "alarms",
+    "system.cpu"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },

@@ -15,8 +15,8 @@
   --text-secondary: rgba(255, 255, 255, 0.78);
   --text-muted: rgba(255, 255, 255, 0.52);
 
-  --accent-color: #6366f1;
-  --accent-hover: #4f46e5;
+  --accent-color: #ffffff;
+  --accent-hover: #e2e8f0;
   --danger-color: #ef4444;
 
   --transition-fast: 150ms ease;
@@ -51,6 +51,15 @@ html, body {
 
 body {
   opacity: 1;
+}
+
+body:not(.ready) .dashboard-viewport,
+body:not(.ready) .screen-widget,
+body:not(.ready) #floating-goals-container,
+body:not(.ready) #floating-tasks-container,
+body:not(.ready) #floating-notes-container {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Background & Overlay Layers */

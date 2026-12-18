@@ -25,10 +25,13 @@ const WallpaperManager = {
       this.overlayEl.style.backgroundColor = `rgba(0, 0, 0, ${opacity})`;
     }
 
+    // Apply blur filter & scaling
+    const blur = typeof config.blur === 'number' ? config.blur : 0;
+
     // Apply background fitting mode
     const fitMode = config.fitMode || 'stretch';
     if (this.containerEl) {
-      this.containerEl.style.filter = `blur(${blur}px)`;
+      this.containerEl.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
       // Apply scale slightly when blurred so edges don't show white fringes
       this.containerEl.style.transform = blur > 0 ? `scale(${1 + (blur * 0.005)})` : 'scale(1)';
 
