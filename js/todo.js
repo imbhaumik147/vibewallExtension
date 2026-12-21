@@ -22,12 +22,18 @@ const TodoManager = {
     const screenEl = document.getElementById('screen-todo-widget');
     if (screenEl) {
       screenEl.style.display = config && config.showOnScreen !== false ? 'block' : 'none';
-      if (config && config.position) {
+      if (config && config.position && config.position.userPositioned) {
+        screenEl.dataset.userPositioned = 'true';
         if (typeof config.position.x === 'number') screenEl.style.left = `${config.position.x}px`;
         if (typeof config.position.y === 'number') screenEl.style.top = `${config.position.y}px`;
+      } else {
+        delete screenEl.dataset.userPositioned;
       }
     }
     this.render();
+    if (window.WidgetLayout) {
+      requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+    }
   },
 
   initDraggableWidget() {
@@ -56,7 +62,8 @@ const TodoManager = {
           this.save();
         });
       }
-      if (this.config.position) {
+      if (this.config.position && this.config.position.userPositioned) {
+        taskWidget.dataset.userPositioned = 'true';
         if (typeof this.config.position.x === 'number') taskWidget.style.left = `${this.config.position.x}px`;
         if (typeof this.config.position.y === 'number') taskWidget.style.top = `${this.config.position.y}px`;
       }
@@ -70,7 +77,7 @@ const TodoManager = {
     // 2. Setup Standalone Goals Widget (#screen-goals-widget)
     const goalsWidget = document.getElementById('screen-goals-widget');
     if (goalsWidget) {
-      this.config.goalsWidget = this.config.goalsWidget || { showOnScreen: true, position: { x: 32, y: 380 } };
+      this.config.goalsWidget = this.config.goalsWidget || { showOnScreen: true };
 
       const handle = goalsWidget.querySelector('.widget-header');
       if (handle && typeof makeDraggable === 'function') {
@@ -92,9 +99,13 @@ const TodoManager = {
           this.config.goalsWidget.showOnScreen = false;
           goalsWidget.style.display = 'none';
           this.save();
+          if (window.WidgetLayout) {
+            requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+          }
         });
       }
-      if (this.config.goalsWidget.position) {
+      if (this.config.goalsWidget.position && this.config.goalsWidget.position.userPositioned) {
+        goalsWidget.dataset.userPositioned = 'true';
         if (typeof this.config.goalsWidget.position.x === 'number') goalsWidget.style.left = `${this.config.goalsWidget.position.x}px`;
         if (typeof this.config.goalsWidget.position.y === 'number') goalsWidget.style.top = `${this.config.goalsWidget.position.y}px`;
       }
@@ -115,6 +126,9 @@ const TodoManager = {
       this.config.goalsWidget = this.config.goalsWidget || {};
       this.config.goalsWidget.showOnScreen = isHidden;
       this.save();
+      if (window.WidgetLayout) {
+        requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+      }
     };
 
     if (triggerGoalsBtn) triggerGoalsBtn.addEventListener('click', toggleGoalsHandler);
@@ -521,15 +535,14 @@ const TodoManager = {
         widgetEl.id = widgetId;
         widgetEl.className = 'screen-widget standalone-goal-card glass-panel';
         container.appendChild(widgetEl);
-
-        if (!item.position) {
-          item.position = { x: 32 + (index * 24), y: 380 + (index * 20) };
-        }
       }
 
-      if (item.position) {
+      if (item.position && item.position.userPositioned) {
+        widgetEl.dataset.userPositioned = 'true';
         if (typeof item.position.x === 'number') widgetEl.style.left = `${item.position.x}px`;
         if (typeof item.position.y === 'number') widgetEl.style.top = `${item.position.y}px`;
+      } else {
+        delete widgetEl.dataset.userPositioned;
       }
       if (item.size) {
         if (typeof item.size.width === 'number') widgetEl.style.width = `${item.size.width}px`;
@@ -657,15 +670,14 @@ const TodoManager = {
         widgetEl.id = widgetId;
         widgetEl.className = 'screen-widget standalone-task-card glass-panel';
         container.appendChild(widgetEl);
-
-        if (!item.position) {
-          item.position = { x: 380 + (index * 24), y: 100 + (index * 20) };
-        }
       }
 
-      if (item.position) {
+      if (item.position && item.position.userPositioned) {
+        widgetEl.dataset.userPositioned = 'true';
         if (typeof item.position.x === 'number') widgetEl.style.left = `${item.position.x}px`;
         if (typeof item.position.y === 'number') widgetEl.style.top = `${item.position.y}px`;
+      } else {
+        delete widgetEl.dataset.userPositioned;
       }
       if (item.size) {
         if (typeof item.size.width === 'number') widgetEl.style.width = `${item.size.width}px`;
@@ -757,6 +769,9 @@ const TodoManager = {
     // Render individual standalone floating goal & task widgets on screen!
     this.renderIndividualFloatingGoalWidgets();
     this.renderIndividualFloatingTaskWidgets();
+    if (window.WidgetLayout) {
+      requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+    }
 
     // Render Standalone Goals Instances (.goals-list-instance)
     const goalItems = allItems.filter(it => it.type === 'goal');

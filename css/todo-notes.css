@@ -556,8 +556,8 @@
 .screen-widget {
   position: fixed;
   z-index: 10;
-  width: 320px;
-  max-width: 90vw;
+  width: clamp(244px, 19vw, 300px);
+  max-width: calc(100vw - 24px);
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
@@ -620,14 +620,14 @@
 }
 
 .widget-body {
-  padding: 14px;
-  max-height: 380px;
+  padding: 12px;
+  max-height: min(320px, 44vh);
   overflow-y: auto;
   user-select: auto;
 }
 
 .screen-widget .notes-textarea {
-  height: 180px;
+  height: clamp(110px, 16vh, 170px);
   font-size: 13.5px;
 }
 
@@ -672,9 +672,9 @@
 
 /* Individual Standalone Floating Goal Card Widget */
 .standalone-goal-card {
-  width: 290px;
-  min-width: 240px;
-  min-height: 135px;
+  width: clamp(232px, 18vw, 275px);
+  min-width: 220px;
+  min-height: 128px;
   border-radius: 16px;
 }
 
@@ -690,8 +690,8 @@
 
 /* Individual Standalone Floating Task Card Widget */
 .standalone-task-card {
-  width: 280px;
-  min-width: 220px;
+  width: clamp(224px, 17.5vw, 265px);
+  min-width: 210px;
   border-radius: 14px;
 }
 
@@ -711,9 +711,9 @@
 
 /* Individual Standalone Floating Note Card Widget */
 .standalone-note-card {
-  width: 260px;
+  width: clamp(224px, 17.5vw, 260px);
   min-width: 200px;
-  min-height: 150px;
+  min-height: 140px;
   border-radius: 14px;
 }
 

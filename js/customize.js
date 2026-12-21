@@ -565,6 +565,30 @@ const CustomizeDrawer = {
       });
     }
 
+    // Auto-Arrange On-Screen Widgets button
+    const arrangeWidgetsBtn = document.getElementById('btn-arrange-widgets');
+    if (arrangeWidgetsBtn) {
+      arrangeWidgetsBtn.addEventListener('click', () => {
+        if (this.settings.todo) {
+          delete this.settings.todo.position;
+          if (this.settings.todo.goalsWidget) delete this.settings.todo.goalsWidget.position;
+          if (Array.isArray(this.settings.todo.items)) {
+            this.settings.todo.items.forEach(it => delete it.position);
+          }
+        }
+        if (this.settings.notes) {
+          delete this.settings.notes.position;
+          if (Array.isArray(this.settings.notes.extraNotes)) {
+            this.settings.notes.extraNotes.forEach(n => delete n.position);
+          }
+        }
+        if (window.WidgetLayout) {
+          window.WidgetLayout.arrangeWidgets(true);
+        }
+        this.triggerUpdate();
+      });
+    }
+
     // Reset All Settings button
     const resetAllBtn = document.getElementById('btn-reset-all-settings');
     if (resetAllBtn) {

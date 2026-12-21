@@ -28,12 +28,18 @@ const NotesManager = {
     const screenEl = document.getElementById('screen-notes-widget');
     if (screenEl) {
       screenEl.style.display = config && config.showOnScreen !== false ? 'block' : 'none';
-      if (config && config.position) {
+      if (config && config.position && config.position.userPositioned) {
+        screenEl.dataset.userPositioned = 'true';
         if (typeof config.position.x === 'number') screenEl.style.left = `${config.position.x}px`;
         if (typeof config.position.y === 'number') screenEl.style.top = `${config.position.y}px`;
+      } else {
+        delete screenEl.dataset.userPositioned;
       }
     }
     this.render();
+    if (window.WidgetLayout) {
+      requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+    }
   },
 
   initDraggableWidget() {
@@ -55,16 +61,17 @@ const NotesManager = {
         this.config.showOnScreen = false;
         screenEl.style.display = 'none';
         this.save();
+        if (window.WidgetLayout) {
+          requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+        }
       });
     }
 
-    // Apply saved position
-    if (this.config.position) {
+    // Apply saved position only if user explicitly dragged it
+    if (this.config.position && this.config.position.userPositioned) {
+      screenEl.dataset.userPositioned = 'true';
       if (typeof this.config.position.x === 'number') screenEl.style.left = `${this.config.position.x}px`;
       if (typeof this.config.position.y === 'number') screenEl.style.top = `${this.config.position.y}px`;
-      if (this.config.position.right && typeof this.config.position.x !== 'number') {
-        screenEl.style.right = `${this.config.position.right}px`;
-      }
     }
 
     screenEl.style.display = this.config.showOnScreen !== false ? 'block' : 'none';
@@ -74,8 +81,7 @@ const NotesManager = {
     const newNote = {
       id: Date.now().toString(),
       title: title,
-      content: content,
-      position: { x: 700 + (this.config.extraNotes.length * 20), y: 100 + (this.config.extraNotes.length * 20) }
+      content: content
     };
     this.config.extraNotes.push(newNote);
     this.save();
@@ -173,15 +179,14 @@ const NotesManager = {
         widgetEl.id = widgetId;
         widgetEl.className = 'screen-widget standalone-note-card glass-panel';
         container.appendChild(widgetEl);
-
-        if (!note.position) {
-          note.position = { x: 700 + (index * 20), y: 100 + (index * 20) };
-        }
       }
 
-      if (note.position) {
+      if (note.position && note.position.userPositioned) {
+        widgetEl.dataset.userPositioned = 'true';
         if (typeof note.position.x === 'number') widgetEl.style.left = `${note.position.x}px`;
         if (typeof note.position.y === 'number') widgetEl.style.top = `${note.position.y}px`;
+      } else {
+        delete widgetEl.dataset.userPositioned;
       }
       if (note.size) {
         if (typeof note.size.width === 'number') widgetEl.style.width = `${note.size.width}px`;
@@ -265,6 +270,9 @@ const NotesManager = {
     this.updateStats(content);
 
     this.renderIndividualFloatingNoteWidgets();
+    if (window.WidgetLayout) {
+      requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+    }
   },
 
   updateStats(text) {

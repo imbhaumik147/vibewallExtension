@@ -221,6 +221,16 @@
           <span>Notes</span>
         </button>
 
+        <!-- Visit VibeWall Website -->
+        <a id="trigger-website-btn" href="https://vibewall.vercel.app/" target="_blank" rel="noopener noreferrer" class="glass-button" title="Visit VibeWall Website (vibewall.vercel.app)" style="text-decoration: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Visit Site</span>
+        </a>
+
         <!-- Quick Lock Browser button (shown when password lock is enabled) -->
         <button id="trigger-lock-btn" class="glass-button" title="Lock Chrome Profile Now" style="display: none;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -775,7 +785,10 @@
           </p>
         </div>
 
-        <div style="margin-top: 14px;">
+        <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <button id="btn-arrange-widgets" class="glass-button" style="width: 100%; justify-content: center;">
+            Auto-Arrange On-Screen Widgets
+          </button>
           <button id="btn-reset-all-settings" class="glass-button" style="width: 100%; justify-content: center; color: #fca5a5;">
             Reset All Settings to Defaults
           </button>

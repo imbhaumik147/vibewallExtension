@@ -99,7 +99,7 @@ body:not(.ready) #floating-notes-container {
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 32px;
+  padding: 20px 24px;
   overflow: hidden;
   border: none !important;
   outline: none !important;
@@ -111,13 +111,17 @@ body:not(.ready) #floating-notes-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+  z-index: 15;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .dashboard-center {
@@ -125,10 +129,16 @@ body:not(.ready) #floating-notes-container {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
-  max-width: 900px;
+  gap: clamp(16px, 2.5vh, 28px);
+  max-width: min(760px, 92vw);
   width: 100%;
-  margin-top: -30px; /* Slight optical vertical centering balance */
+  margin-top: 0;
+}
+
+@media (min-width: 1180px) {
+  body.has-side-widgets .dashboard-center {
+    max-width: min(680px, calc(100vw - 600px));
+  }
 }
 
 .dashboard-footer {

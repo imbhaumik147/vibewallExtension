@@ -87,9 +87,17 @@ async function initVibeWall() {
 
     document.body.classList.add('ready');
 
+    if (window.WidgetLayout) {
+      requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+    }
+
   } catch (err) {
     console.error('Failed initializing VibeWall:', err);
     document.body.classList.add('ready');
+
+    if (window.WidgetLayout) {
+      requestAnimationFrame(() => window.WidgetLayout.arrangeWidgets(false));
+    }
   }
 }
 
